@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: sharecare
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/${DB_NAME:sharecare}}
+    username: ${DB_USER:sharecare_user}
+    password: ${DB_PASSWORD:sharecare_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: ${PORT:8080}
