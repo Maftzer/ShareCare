@@ -4,6 +4,8 @@ package com.sharecare.sharecare.service;
 import com.sharecare.sharecare.dto.CreateGroupRequest;
 import com.sharecare.sharecare.dto.GroupResponse;
 import com.sharecare.sharecare.dto.UserResponse;
+import com.sharecare.sharecare.exception.ConflictException;
+import com.sharecare.sharecare.exception.ResourceNotFoundException;
 import com.sharecare.sharecare.model.Group;
 import com.sharecare.sharecare.model.User;
 import com.sharecare.sharecare.repository.GroupRepository;
@@ -36,7 +38,7 @@ public class GroupService {
 
     public List<GroupResponse> findAllGroupsOfUser(Integer userId){
         if(!users.existsById(userId)){
-            throw new IllegalArgumentException("No user with id: "+userId+" found");
+            throw new ResourceNotFoundException("No user with id: "+userId+" found");
         }
 
         List<Group> foundGroups = groups.findByMembersId(userId);
@@ -47,11 +49,11 @@ public class GroupService {
     @Transactional
     public GroupResponse addMemberToGroup(Integer groupId, Integer userId){
 
-        User user = users.findById(userId).orElseThrow(()-> new IllegalArgumentException("No user with such id found"));
-        Group group = groups.findById(groupId).orElseThrow(()-> new IllegalArgumentException("No such group found"));
+        User user = users.findById(userId).orElseThrow(()-> new ResourceNotFoundException("No user with such id found"));
+        Group group = groups.findById(groupId).orElseThrow(()-> new ResourceNotFoundException("No such group found"));
 
         if(group.getMembers().contains(user)){
-            throw new IllegalArgumentException("user already in the group");
+            throw new ConflictException("user already in the group");
         }
 
         group.getMembers().add(user);
@@ -64,11 +66,11 @@ public class GroupService {
 
     @Transactional
     public GroupResponse removeMemberFromGroup(Integer groupId, Integer userId){
-        User user = users.findById(userId).orElseThrow(()-> new IllegalArgumentException("No such user"));
-        Group group = groups.findById(groupId).orElseThrow(()-> new IllegalArgumentException("No such group"));
+        User user = users.findById(userId).orElseThrow(()-> new ResourceNotFoundException("No such user"));
+        Group group = groups.findById(groupId).orElseThrow(()-> new ResourceNotFoundException("No such group"));
 
         if(!group.getMembers().contains(user)){
-            throw new IllegalArgumentException("User is not in this group");
+            throw new ConflictException("User is not in this group");
         }
 
         group.getMembers().remove(user);
