@@ -61,4 +61,21 @@ public class GroupService {
 
 
     }
+
+    @Transactional
+    public GroupResponse removeMemberFromGroup(Integer groupId, Integer userId){
+        User user = users.findById(userId).orElseThrow(()-> new IllegalArgumentException("No such user"));
+        Group group = groups.findById(groupId).orElseThrow(()-> new IllegalArgumentException("No such group"));
+
+        if(!group.getMembers().contains(user)){
+            throw new IllegalArgumentException("User is not in this group");
+        }
+
+        group.getMembers().remove(user);
+        Group savedGroup = groups.save(group);
+
+        return GroupResponse.from(savedGroup);
+
+
+    }
 }
